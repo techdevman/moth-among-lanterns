@@ -1,4 +1,5 @@
 // The game around the world: which screen is up, what each key does there, and stepping the night.
+import { createWorld, wingMarks } from './world.js';
 import { PEBBLE, STAGE, STEP, TILE } from './config.js';
 import { createEffects } from './effects.js';
 import { LEVELS } from './levels.js';
@@ -8,7 +9,6 @@ import { createGardenRenderer } from './render-garden.js';
 import { drawHelpLine, drawStatusBar } from './render-hud.js';
 import { drawCaught, drawGetaway, drawPaused, drawTitle } from './render-screens.js';
 import { planNight } from './route-planner.js';
-import { createWorld, wingMarks } from './world.js';
 
 const TITLE_GARDEN = 2;
 const CARD = { width: 380, height: 202 };
