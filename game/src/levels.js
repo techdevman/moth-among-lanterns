@@ -3,12 +3,12 @@
 //   L lamp (snuff it)   O owl perch   S Moth's way in   E the gate   o moon orchid
 // A warden's route lists [col, row, seconds to wait, degrees to look]; an owl sweeps `sweep` degrees.
 
-const COOL = { ambient: '#3d5486', stone: '#8fa9a3', stoneAlt: '#7f9b98', inlay: '#b9794f' };
-const MOSS = { ambient: '#39547c', stone: '#93a98f', stoneAlt: '#819a80', inlay: '#8c6a9c' };
-const POND = { ambient: '#3a5590', stone: '#93a8b4', stoneAlt: '#8299a8', inlay: '#5f8f8a' };
-const DUSK = { ambient: '#4b4f86', stone: '#a39fae', stoneAlt: '#928fa2', inlay: '#a8665e' };
-const SAND = { ambient: '#4a5683', stone: '#b3a58d', stoneAlt: '#a2957f', inlay: '#6d8f7a' };
-const VAULT = { ambient: '#41497c', stone: '#a7a3b4', stoneAlt: '#918fa6', inlay: '#c2985a' };
+const COOL = { ambient: '#566c99', stone: '#93ada4', stoneAlt: '#7c9892', inlay: '#c9794a' };
+const MOSS = { ambient: '#52698f', stone: '#9aaf90', stoneAlt: '#82997c', inlay: '#a173b8' };
+const POND = { ambient: '#546c9e', stone: '#9db0b4', stoneAlt: '#839aa3', inlay: '#d0955a' };
+const DUSK = { ambient: '#62659a', stone: '#aca6b2', stoneAlt: '#938fa2', inlay: '#c4705f' };
+const SAND = { ambient: '#606b95', stone: '#bdae94', stoneAlt: '#a49680', inlay: '#5f9a86' };
+const VAULT = { ambient: '#5a6294', stone: '#b0abba', stoneAlt: '#9591a6', inlay: '#d2a25a' };
 
 export const LEVELS = [
   {
@@ -139,7 +139,7 @@ export const LEVELS = [
   {
     name: 'The Palm Rotunda',
     lesson: 'Snuff a lamp with E and the dark slows every eye. Someone will come to light it.',
-    par: 80,
+    par: 110,
     palette: SAND,
     moonlight: [[14, 6, 5, 2], [14, 10, 5, 2]],
     map: [
@@ -172,7 +172,7 @@ export const LEVELS = [
   {
     name: 'The Orchid Vault',
     lesson: 'The head warden carries the long lantern. Learn the round before you touch the glass.',
-    par: 120,
+    par: 95,
     palette: VAULT,
     moonlight: [[13, 7, 5, 5]],
     map: [

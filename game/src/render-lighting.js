@@ -10,9 +10,9 @@ const SCALE = 0.5;
 
 /** Beam colours by mood: calm amber, curious orange, alarmed red. */
 export const MOODS = {
-  calm: { light: [255, 205, 120], edge: '255,222,150' },
-  curious: { light: [255, 158, 62], edge: '255,178,84' },
-  alarm: { light: [255, 78, 58], edge: '255,112,92' },
+  calm: { light: [255, 168, 52], edge: '255,206,112' },
+  curious: { light: [255, 116, 16], edge: '255,158,58' },
+  alarm: { light: [255, 38, 24], edge: '255,104,84' },
 };
 
 export function moodOf(watcher) {
@@ -41,46 +41,67 @@ export function createLighting(world) {
   map.width = WIDTH * SCALE;
   map.height = HEIGHT * SCALE;
   const light = map.getContext('2d');
+  const still = document.createElement('canvas');
+  still.width = map.width;
+  still.height = map.height;
+  const stillLight = still.getContext('2d');
+  let stillKey = '';
   const lampPools = world.state.lamps.map((lamp) => traceBeam(world.grid, lamp.x, lamp.y, 0, Math.PI, lamp.radius, 14));
   const flicker = (id, time) => 0.94 + 0.06 * Math.sin(time * 7 + id * 2.1) * Math.sin(time * 3.1 + id);
 
-  function lightMoon(time) {
+  function lightMoon(target) {
     for (const [col, row, wide, high] of world.level.moonlight ?? []) {
       const x = col * TILE;
       const y = row * TILE;
-      light.save();
-      light.shadowColor = 'rgba(150,190,255,0.9)';
-      light.shadowBlur = 8;
-      light.fillStyle = `rgba(128,168,236,${0.5 + 0.03 * Math.sin(time * 0.7)})`;
+      target.save();
+      target.shadowColor = 'rgba(150,190,255,0.9)';
+      target.shadowBlur = 8;
+      target.fillStyle = 'rgba(128,168,236,0.5)';
       const panes = Math.max(1, Math.round(wide / 1.5));
       const paneWidth = (wide * TILE) / panes;
       for (let pane = 0; pane < panes; pane += 1) {
-        light.fillRect(x + pane * paneWidth + 3, y + 3, paneWidth - 6, (high * TILE) / 2 - 5);
-        light.fillRect(x + pane * paneWidth + 3, y + (high * TILE) / 2 + 2, paneWidth - 6, (high * TILE) / 2 - 5);
+        target.fillRect(x + pane * paneWidth + 3, y + 3, paneWidth - 6, (high * TILE) / 2 - 5);
+        target.fillRect(x + pane * paneWidth + 3, y + (high * TILE) / 2 + 2, paneWidth - 6, (high * TILE) / 2 - 5);
       }
-      light.restore();
+      target.restore();
     }
   }
 
-  function lightLamps(time) {
+  /** The lights that stay put, kept between frames and redrawn only when a lamp or the gate changes. */
+  function refreshStillLight() {
+    const open = world.orchidsLeft() === 0;
+    const key = `${open}${world.state.lamps.map((lamp) => Number(lamp.burning)).join('')}`;
+    if (key === stillKey) return;
+    stillKey = key;
+    stillLight.setTransform(1, 0, 0, 1, 0, 0);
+    stillLight.globalCompositeOperation = 'source-over';
+    stillLight.fillStyle = world.level.palette.ambient;
+    stillLight.fillRect(0, 0, still.width, still.height);
+    stillLight.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    stillLight.globalCompositeOperation = 'lighter';
+    lightMoon(stillLight);
     for (const lamp of world.state.lamps) {
       if (!lamp.burning) continue;
-      tracePoints(light, lampPools[lamp.id]);
-      glow(light, lamp.x, lamp.y, lamp.radius, [255, 190, 104], 0.95 * flicker(lamp.id, time));
-      light.fill();
+      tracePoints(stillLight, lampPools[lamp.id]);
+      glow(stillLight, lamp.x, lamp.y, lamp.radius, [255, 138, 14], 1);
+      stillLight.fill();
+    }
+    for (const gate of world.grid.places.gates) {
+      stillLight.beginPath();
+      stillLight.arc(gate.x, gate.y, 130, 0, 6.3);
+      glow(stillLight, gate.x, gate.y, 130, open ? [150, 255, 170] : [110, 170, 120], 0.6);
+      stillLight.fill();
     }
   }
 
-  /** The light map for this moment: ambient night, then every light added on top. */
+  /** The light map for this moment: the still lights, then everything that moves added on top. */
   function drawLightMap(time, beams) {
+    refreshStillLight();
     light.setTransform(1, 0, 0, 1, 0, 0);
-    light.globalCompositeOperation = 'source-over';
-    light.fillStyle = world.level.palette.ambient;
-    light.fillRect(0, 0, map.width, map.height);
+    light.globalCompositeOperation = 'copy';
+    light.drawImage(still, 0, 0);
     light.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     light.globalCompositeOperation = 'lighter';
-    lightMoon(time);
-    lightLamps(time);
     for (const { watcher, lit } of beams) {
       const sight = WATCHERS[watcher.kind];
       tracePoints(light, lit, watcher.x, watcher.y);
@@ -103,12 +124,6 @@ export function createLighting(world) {
     light.arc(moth.x, moth.y, 58, 0, 6.3);
     glow(light, moth.x, moth.y, 58, [120, 190, 210], moth.inFerns ? 0.3 : 0.5);
     light.fill();
-    for (const gate of world.grid.places.gates) {
-      light.beginPath();
-      light.arc(gate.x, gate.y, 130, 0, 6.3);
-      glow(light, gate.x, gate.y, 130, world.orchidsLeft() === 0 ? [150, 255, 170] : [110, 170, 120], 0.6);
-      light.fill();
-    }
     return map;
   }
 
@@ -118,13 +133,13 @@ export function createLighting(world) {
     const { light: [red, green, blue], edge } = MOODS[moodOf(watcher)];
     tracePoints(ctx, sharp, watcher.x, watcher.y);
     const wash = ctx.createRadialGradient(watcher.x, watcher.y, 6, watcher.x, watcher.y, sight.range);
-    wash.addColorStop(0, `rgba(${red},${green},${blue},0.46)`);
-    wash.addColorStop(0.6, `rgba(${red},${green},${blue},0.2)`);
-    wash.addColorStop(1, `rgba(${red},${green},${blue},0.09)`);
+    wash.addColorStop(0, `rgba(${red},${green},${blue},0.4)`);
+    wash.addColorStop(0.6, `rgba(${red},${green},${blue},0.26)`);
+    wash.addColorStop(1, `rgba(${red},${green},${blue},0.18)`);
     ctx.fillStyle = wash;
     ctx.fill();
-    ctx.strokeStyle = `rgba(${edge},0.62)`;
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = `rgba(${edge},0.8)`;
+    ctx.lineWidth = 2;
     ctx.stroke();
     if (watcher.suspicion < 0.03) return;
     ctx.save();
@@ -145,10 +160,12 @@ export function createLighting(world) {
   function drawLampBloom(ctx, time) {
     for (const lamp of world.state.lamps) {
       if (!lamp.burning) continue;
-      ctx.beginPath();
-      ctx.arc(lamp.x, lamp.y, 42, 0, 6.3);
-      glow(ctx, lamp.x, lamp.y, 42, [255, 206, 128], 0.6 * flicker(lamp.id, time));
-      ctx.fill();
+      for (const [radius, strength] of [[42, 0.6], [112, 0.2]]) {
+        ctx.beginPath();
+        ctx.arc(lamp.x, lamp.y, radius, 0, 6.3);
+        glow(ctx, lamp.x, lamp.y, radius, radius > 50 ? [255, 150, 40] : [255, 206, 128], strength * flicker(lamp.id, time));
+        ctx.fill();
+      }
     }
   }
 

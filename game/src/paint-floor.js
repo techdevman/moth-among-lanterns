@@ -76,7 +76,7 @@ function paintPond(ctx, grid, random) {
   ctx.lineWidth = 2;
   ctx.stroke();
   tracePatch(ctx, grid, WATER, -6);
-  ctx.fillStyle = '#2f6f8c';
+  ctx.fillStyle = '#3f8fae';
   ctx.fill();
   for (let row = 0; row < ROWS; row += 1) {
     for (let col = 0; col < COLS; col += 1) {
@@ -170,7 +170,7 @@ export function paintFloor(ctx, grid, palette, random) {
       ctx.fillRect(col * TILE, row * TILE, TILE, TILE);
     }
   }
-  for (const [kind, soil, rim] of [[FERN_BED, '#4d6b45', '#2f4632'], [BELLS, '#6a6f58', '#474c45']]) {
+  for (const [kind, soil, rim] of [[FERN_BED, '#4a3a2c', '#2b2118'], [BELLS, '#6a6f58', '#474c45']]) {
     tracePatch(ctx, grid, kind, -2);
     ctx.fillStyle = soil;
     ctx.fill();

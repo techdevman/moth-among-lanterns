@@ -33,10 +33,10 @@ export function paintFerns(ctx, grid, random) {
       const x = (col + 0.5) * TILE + random.between(-3, 3);
       const y = (row + 0.5) * TILE + random.between(-3, 3);
       const turn = random.between(0, 1);
-      for (let index = 0; index < 10; index += 1) {
+      for (let index = 0; index < 9; index += 1) {
         const inner = index >= 6;
-        paintFrond(ctx, x, y, turn + index * (inner ? 1.57 : 1.047) + (inner ? 0.5 : 0), inner ? 14 : random.between(20, 25),
-          inner ? '#6fbf58' : '#3f9150', inner ? '#c5f08a' : '#86d46a');
+        paintFrond(ctx, x, y, turn + index * (inner ? 2.09 : 1.047) + (inner ? 0.5 : 0), inner ? 14 : random.between(22, 27),
+          inner ? '#a6d94e' : '#6db33f', inner ? '#f0ffa0' : '#c8ec62');
       }
     }
   }

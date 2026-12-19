@@ -100,10 +100,16 @@ export async function openBrowser({ width = 1280, height = 720 } = {}) {
     openPage,
     problems,
     async close() {
-      const gone = new Promise((resolve) => child.once('exit', resolve));
-      await send('Browser.close').catch(() => {});
-      await gone;
+      // Chrome may drop the connection before it answers, so wait for the process to go, not for a reply.
+      if (child.exitCode === null) {
+        const gone = new Promise((resolve) => child.once('exit', resolve));
+        const giveUp = setTimeout(() => child.kill(), 5000);
+        send('Browser.close').catch(() => {});
+        await gone;
+        clearTimeout(giveUp);
+      }
       server.close();
+      server.closeAllConnections();
       rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     },
   };

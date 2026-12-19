@@ -29,14 +29,8 @@ function drawLantern(ctx, x, y, mood) {
   halo.addColorStop(1, 'rgba(255,170,80,0)');
   ctx.fillStyle = halo;
   ctx.fillRect(x - 19, y - 19, 38, 38);
-  ctx.fillStyle = '#3b2c1e';
-  ctx.beginPath();
-  ctx.roundRect(x - 5.5, y - 5.5, 11, 11, 2.5);
-  ctx.fill();
-  ctx.fillStyle = flame;
-  ctx.beginPath();
-  ctx.roundRect(x - 3.6, y - 3.6, 7.2, 7.2, 1.6);
-  ctx.fill();
+  ellipse(ctx, x, y, 5.6, 5.6, flame, '#7a5426', 1.4);
+  ellipse(ctx, x, y, 2.8, 2.8, '#fffdf2');
 }
 
 /** A warden from above, facing along +x: boots, coat, the lantern arm, and the hat that gives them away. */
@@ -49,7 +43,7 @@ export function drawWarden(ctx, watcher) {
   ellipse(ctx, 3, 7, 18, 14, '#050814');
   ctx.globalAlpha = 1;
   ctx.rotate(watcher.facing);
-  ctx.scale(1.16, 1.16);
+  ctx.scale(1.34, 1.34);
   ellipse(ctx, 4 + swing * 7, -6, 6, 3.6, '#2a1d1a', INK, 1);
   ellipse(ctx, 4 - swing * 7, 6, 6, 3.6, '#2a1d1a', INK, 1);
   ellipse(ctx, 0, 0, 10, 16, look.coat, INK, 2);
@@ -146,10 +140,10 @@ export function drawMoth(ctx, moth, time, rim = 'rgba(150,240,255,0.95)') {
   ellipse(ctx, 2, 6, 16, 12, '#050814');
   ctx.globalAlpha = 1;
   ctx.rotate(moth.facing);
-  ctx.scale(1.12, 1.12);
+  ctx.scale(1.42, 1.42);
   ctx.save();
   ctx.shadowColor = rim;
-  ctx.shadowBlur = 12;
+  ctx.shadowBlur = 16;
   for (const side of [-1, 1]) {
     traceWing(ctx, side, spread, sweep);
     ctx.fillStyle = '#f4ecd6';
@@ -185,7 +179,7 @@ export function drawThought(ctx, watcher, time) {
   if (sure < 0.04 && mood === 'calm') return;
   const alarm = mood === 'alarm';
   const x = watcher.x;
-  const y = watcher.y - 37 - (alarm ? Math.abs(Math.sin(time * 9)) * 4 : 0);
+  const y = watcher.y - 41 -(alarm ? Math.abs(Math.sin(time * 9)) * 4 : 0);
   const colour = alarm ? '#ff4d3d' : mood === 'curious' ? '#ffa437' : '#ffe08a';
   ctx.save();
   ctx.fillStyle = INK;

@@ -149,8 +149,8 @@ export function drawCaught(ctx, game) {
   panel(ctx, 370, y, 540, 214, 'rgba(34,10,22,0.92)');
   write(ctx, 'Caught in the light', STAGE.width / 2, y + 48, { size: 42, weight: 700, font: DISPLAY, align: 'center', colour: '#ffd9c9' });
   write(ctx, game.world.checkpoint ? 'The orchids you took quietly are still yours.' : 'Watch one whole round before you cross.', STAGE.width / 2, y + 92, { size: 18, align: 'center', colour: '#f2c4b6' });
-  button(ctx, buttons, game.world.checkpoint ? 'Back to the last orchid' : 'Try again', 'Enter', 400, y + 136, 250, 'retry', true);
-  button(ctx, buttons, 'Start again', 'R', 670, y + 136, 210, 'restart');
+  button(ctx, buttons, game.world.checkpoint ? 'Back to the last orchid' : 'Try again', 'Enter', 394, y + 136, 306, 'retry', true);
+  button(ctx, buttons, 'Start again', 'R', 716, y + 136, 170, 'restart');
   return buttons;
 }
 
@@ -203,8 +203,6 @@ export function drawGetaway(ctx, game, paintGarden) {
   ctx.roundRect(0, 0, GARDEN.width, GARDEN.height, 16);
   ctx.clip();
   paintGarden(ctx);
-  ctx.fillStyle = 'rgba(8,12,30,0.22)';
-  ctx.fillRect(0, 0, GARDEN.width, GARDEN.height);
   const shown = Math.min(state.seconds, game.screenAge * Math.max(8, state.seconds / 4));
   drawRoute(ctx, state, shown);
   const here = state.route.filter((point) => point.at <= shown).pop() ?? state.route[0];

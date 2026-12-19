@@ -130,7 +130,9 @@ export function createGame({ progress, audio, scale }) {
     }
     if (game.screen === 'title') commandOnTitle(given.name);
     else if (game.screen === 'play') commandInPlay(given);
-    else if (game.screenAge > 0.35 && KEYS[game.screen]?.[given.name]) {
+    else if (KEYS[game.screen]?.[given.name]) {
+      // A key still held from the chase must not skip the screen that ends it.
+      if (game.screen !== 'paused' && game.screenAge < 0.35) return;
       const lastGarden = game.screen === 'getaway' && given.name === 'confirm' && game.levelIndex === LEVELS.length - 1;
       act(lastGarden ? 'title' : KEYS[game.screen][given.name]);
     }

@@ -1,0 +1,6 @@
+[
+  { "name": "01-hidden.jpg", "query": "?shot=play&level=3&at=24.2&stray=15,19,14,walk&pebble=22,1050,470" },
+  { "name": "02-spotted.jpg", "query": "?shot=play&level=3&at=16.9&stray=15,10,2,walk" },
+  { "name": "03-gardens.jpg", "query": "?shot=title&done=4" },
+  { "name": "04-getaway.jpg", "query": "?shot=getaway&level=6" }
+]

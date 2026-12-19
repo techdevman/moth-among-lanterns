@@ -1,0 +1,5 @@
+# What main.ts writes, and the transcript bundle: never part of the entry.
+out/
+out2/
+transcripts.tar.gz
+node_modules/

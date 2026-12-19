@@ -55,6 +55,21 @@ export function drawRipples(ctx, ripples) {
   }
 }
 
+/** Moonlight sliding over the ponds: a short bright curve on each water tile, drifting and fading. */
+export function drawWaterGlints(ctx, waterTiles, time) {
+  ctx.lineWidth = 1.6;
+  for (const { x, y, seed } of waterTiles) {
+    const phase = (time * 0.32 + seed) % 1;
+    ctx.strokeStyle = `rgba(190,232,255,${0.5 * Math.sin(phase * Math.PI)})`;
+    ctx.beginPath();
+    const left = x - 14 + phase * 12;
+    const drop = y - 10 + ((seed * 97) % 1) * 20;
+    ctx.moveTo(left, drop);
+    ctx.quadraticCurveTo(left + 7, drop - 3, left + 14, drop);
+    ctx.stroke();
+  }
+}
+
 export function drawBootPrints(ctx, prints) {
   for (const print of prints) {
     ctx.save();
@@ -177,8 +192,8 @@ function drawExitSign(ctx, x, y, open, left) {
   ctx.strokeStyle = 'rgba(10,14,30,0.8)';
   ctx.lineWidth = 3;
   const words = left === 1 ? '1 orchid to go' : `${left} orchids to go`;
-  ctx.strokeText(words, x + 84, y - 8);
-  ctx.fillText(words, x + 84, y - 8);
+  ctx.strokeText(words, x + 80, y - 9);
+  ctx.fillText(words, x + 80, y - 9);
 }
 
 /** Where a pebble would fall, and how far its clack would carry. */

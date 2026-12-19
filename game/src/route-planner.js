@@ -11,7 +11,11 @@ import { createWorld } from './world.js';
 /** One planning beat: long enough to walk one tile. Creeping a tile takes two. */
 export const BEAT_FRAMES = 24;
 const SAMPLES = 3;
+/** A footstep is heard inside KEEP_AWAY; standing still, Moth only has to stay outside KEEP_STILL. */
 const KEEP_AWAY = 84;
+const KEEP_STILL = 52;
+const HEARD = 1;
+const SEEN = 2;
 const MOVES = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
 
 /** For every beat, which tiles some watcher would see or hear Moth on, if nobody has been disturbed. */
@@ -34,12 +38,14 @@ function forecastDanger(level, beats) {
           const sight = WATCHERS[watcher.kind];
           const wide = { range: sight.range + 10, halfAngle: 0 };
           for (const tile of open) {
-            if (unsafe[tile.index]) continue;
+            if (unsafe[tile.index] === SEEN) continue;
             const near = Math.hypot(tile.x - watcher.x, tile.y - watcher.y);
             // Moth is between tile centres half the time, which is a wide angle close to a watcher.
             wide.halfAngle = sight.halfAngle + 0.06 + 24 / Math.max(24, near);
-            if (watcher.kind !== 'owl' && near < KEEP_AWAY) unsafe[tile.index] = 1;
-            else if (near < wide.range + 12 && exposureTo(world.grid, watcher, wide, tile) > 0) unsafe[tile.index] = 1;
+            const walker = watcher.kind !== 'owl';
+            if (walker && near < KEEP_STILL) unsafe[tile.index] = SEEN;
+            else if (near < wide.range + 12 && exposureTo(world.grid, watcher, wide, tile) > 0) unsafe[tile.index] = SEEN;
+            else if (walker && near < KEEP_AWAY) unsafe[tile.index] = HEARD;
           }
         }
       }
@@ -78,9 +84,10 @@ function findSafeLeg(grid, danger, from, startBeat, goal) {
         const next = r * COLS + c;
         const slow = next !== index && (grid.kindAt(c, r) === BELLS || grid.kindAt(col, row) === BELLS);
         const arrive = beat + (slow ? 2 : 1);
+        const limit = next === index ? SEEN : HEARD;
         let safe = true;
         for (let at = beat; at <= arrive; at += 1) {
-          if (danger[at][next] || (at < arrive && danger[at][index])) safe = false;
+          if (danger[at][next] >= limit || (at < arrive && danger[at][index] >= limit)) safe = false;
         }
         if (!safe || parents.has(key(arrive, next))) continue;
         parents.set(key(arrive, next), key(beat, index));

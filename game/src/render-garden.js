@@ -8,7 +8,8 @@ import { drawOrchid, paintBellflowers, paintFerns } from './paint-plants.js';
 import { createRandom } from './random.js';
 import { drawMoth, drawOwl, drawThought, drawWarden } from './render-characters.js';
 import { createLighting } from './render-lighting.js';
-import { drawBootPrints, drawFireflyTrail, drawFloatingWords, drawGate, drawLampPost, drawPatrolTrails, drawPebbleAim, drawPebbles, drawRipples } from './render-signals.js';
+import { drawBootPrints, drawFireflyTrail, drawFloatingWords, drawGate, drawLampPost, drawPatrolTrails, drawPebbleAim, drawPebbles, drawRipples, drawWaterGlints } from './render-signals.js';
+import { centreOf, WATER } from './grid.js';
 
 export const GARDEN = { width: COLS * TILE, height: ROWS * TILE };
 
@@ -37,31 +38,55 @@ function paintGarden(world, scale) {
   return { day: day.canvas, ferns: ferns.canvas };
 }
 
+function drawTag(ctx, words, x, y) {
+  ctx.save();
+  ctx.font = '800 14px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const wide = ctx.measureText(words).width + 18;
+  ctx.fillStyle = 'rgba(18,56,36,0.95)';
+  ctx.strokeStyle = 'rgba(190,255,160,0.95)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(x - wide / 2, y - 11, wide, 22, 11);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#dcffca';
+  ctx.fillText(words, x, y + 0.5);
+  ctx.restore();
+}
+
 /** Moth in the ferns: the cloak shows faintly through the fronds, inside a soft green ring. */
 function drawHiddenMoth(ctx, moth, ferns, time) {
   ctx.save();
-  ctx.globalAlpha = 0.85;
-  drawMoth(ctx, moth, time, 'rgba(170,255,150,0.9)');
-  ctx.globalAlpha = 0.72;
+  drawMoth(ctx, moth, time, 'rgba(190,255,160,1)');
+  ctx.globalAlpha = 0.28;
   ctx.beginPath();
-  ctx.arc(moth.x, moth.y, 27, 0, 6.3);
+  ctx.arc(moth.x, moth.y, 30, 0, 6.3);
   ctx.clip();
   ctx.drawImage(ferns, 0, 0, GARDEN.width, GARDEN.height);
   ctx.restore();
   ctx.save();
-  ctx.strokeStyle = 'rgba(180,255,150,0.9)';
-  ctx.lineWidth = 2.2;
-  ctx.setLineDash([6, 5]);
+  ctx.strokeStyle = 'rgba(190,255,160,0.95)';
+  ctx.lineWidth = 2.6;
+  ctx.setLineDash([7, 5]);
   ctx.lineDashOffset = time * 12;
   ctx.beginPath();
-  ctx.arc(moth.x, moth.y, 28, 0, 6.3);
+  ctx.arc(moth.x, moth.y, 31, 0, 6.3);
   ctx.stroke();
   ctx.restore();
+  drawTag(ctx, 'HIDDEN', moth.x, moth.y - 46);
 }
 
 export function createGardenRenderer(world, scale) {
   const painted = paintGarden(world, scale);
   const lighting = createLighting(world);
+  const waterTiles = [];
+  for (let index = 0; index < COLS * ROWS; index += 1) {
+    const col = index % COLS;
+    const row = Math.floor(index / COLS);
+    if (world.grid.kindAt(col, row) === WATER) waterTiles.push({ ...centreOf(col, row), seed: ((index * 73) % 101) / 101 });
+  }
 
   /** `view` carries what is not in the world: time, effects, the pebble aim and the hint trail. */
   function draw(ctx, view) {
@@ -73,9 +98,13 @@ export function createGardenRenderer(world, scale) {
     ctx.drawImage(lighting.drawLightMap(time, beams), 0, 0, GARDEN.width, GARDEN.height);
     ctx.globalCompositeOperation = 'source-over';
 
+    drawWaterGlints(ctx, waterTiles, time);
     drawPatrolTrails(ctx, world);
     drawBootPrints(ctx, effects.prints);
     ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.3;
+    ctx.drawImage(painted.ferns, 0, 0, GARDEN.width, GARDEN.height);
+    ctx.globalAlpha = 1;
     for (const beam of beams) lighting.drawBeam(ctx, beam, time);
     lighting.drawLampBloom(ctx, time);
     ctx.globalCompositeOperation = 'source-over';
@@ -83,7 +112,7 @@ export function createGardenRenderer(world, scale) {
     if (view.hint) drawFireflyTrail(ctx, view.hint, time);
     drawRipples(ctx, state.ripples);
     drawGate(ctx, world, time);
-    for (const orchid of state.orchids) if (!orchid.taken) drawOrchid(ctx, orchid.x, orchid.y, time, 1.12);
+    for (const orchid of state.orchids) if (!orchid.taken) drawOrchid(ctx, orchid.x, orchid.y, time, 1.34);
     if (view.aim) drawPebbleAim(ctx, state.moth, view.aim, time);
     if (!view.hideMoth) {
       if (state.moth.inFerns) drawHiddenMoth(ctx, state.moth, painted.ferns, time);
